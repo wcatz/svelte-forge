@@ -12,12 +12,12 @@
 	let { data } = $props();
 
 	const TIERS = [
-		{ name: 'FORGE MASTER', min: 50000, color: 'text-amber-400', bg: 'bg-amber-500/20 border-amber-500/40' },
-		{ name: 'BLOCK SMITH', min: 25000, color: 'text-cyan-400', bg: 'bg-cyan-500/20 border-cyan-500/40' },
-		{ name: 'ROAD WARRIOR', min: 10000, color: 'text-green-400', bg: 'bg-green-500/20 border-green-500/40' },
-		{ name: 'NIGHT RIDER', min: 5000, color: 'text-purple-400', bg: 'bg-purple-500/20 border-purple-500/40' },
-		{ name: 'APPRENTICE', min: 1000, color: 'text-gray-400', bg: 'bg-gray-500/20 border-gray-500/40' },
-		{ name: 'ROOKIE', min: 0, color: 'text-gray-600', bg: 'bg-gray-600/20 border-gray-600/40' },
+		{ name: 'FORGE MASTER', min: 50000, tone: 'amber' },
+		{ name: 'BLOCK SMITH', min: 25000, tone: 'cyan' },
+		{ name: 'ROAD WARRIOR', min: 10000, tone: 'green' },
+		{ name: 'NIGHT RIDER', min: 5000, tone: 'purple' },
+		{ name: 'APPRENTICE', min: 1000, tone: 'gray' },
+		{ name: 'ROOKIE', min: 0, tone: 'dim' },
 	];
 
 	function getTier(score) {
@@ -43,24 +43,22 @@
 	const totalPages = $derived(Math.ceil((data.rankings.totalCount || 1) / data.perPage));
 </script>
 
-<div class="flex flex-col min-h-screen texture relative">
+<div class="lb-page">
 	<ScanLines opacity={0.015} />
 
 	<!-- Header -->
-	<div class="relative z-20 border-b border-green-500/20 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-		<div class="max-w-4xl mx-auto text-center">
-			<h1 class="text-3xl sm:text-4xl font-mono font-bold tracking-[0.15em] bg-gradient-to-r from-amber-500 via-cyan-400 to-amber-500 bg-clip-text text-transparent">
-				FLEET RANKINGS
-			</h1>
-			<p class="mt-2 text-xs font-mono text-green-500/60 tracking-widest">STAR FORGER LEADERBOARD</p>
+	<div class="lb-header">
+		<div class="lb-header-inner">
+			<h1 class="lb-title">FLEET RANKINGS</h1>
+			<p class="lb-subtitle">STAR FORGER LEADERBOARD</p>
 		</div>
 	</div>
 
-	<div class="relative z-20 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+	<div class="lb-body">
 
 		<!-- Fleet Statistics -->
 		<HudPanel title="Statistics">
-			<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+			<div class="stats-grid">
 				<HudReadout label="Total Pilots" value={formatNumber(data.fleetStats.totalPilots)} />
 				<HudReadout label="Blocks Forged" value={formatNumber(data.fleetStats.totalBlocks)} />
 				<HudReadout label="NIGHT Distributed" value={formatNumber(data.fleetStats.totalNight)} />
@@ -70,31 +68,31 @@
 
 		<!-- Hall of Fame -->
 		<HudPanel title="Hall of Fame">
-			<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+			<div class="hof-grid">
 				{#if data.hallOfFame.highestScore}
-					<div class="border border-amber-500/30 rounded bg-amber-500/5 p-3 text-center">
-						<div class="text-[10px] font-mono uppercase tracking-widest text-amber-500/70 mb-1">Highest Score</div>
-						<div class="text-lg font-mono font-bold text-amber-400">{formatNumber(data.hallOfFame.highestScore.score)}</div>
-						<div class="text-xs font-mono text-green-500/60 mt-1">{data.hallOfFame.highestScore.display_name}</div>
+					<div class="hof-card hof-amber">
+						<div class="hof-label">Highest Score</div>
+						<div class="hof-value">{formatNumber(data.hallOfFame.highestScore.score)}</div>
+						<div class="hof-name">{data.hallOfFame.highestScore.display_name}</div>
 					</div>
 				{/if}
 				{#if data.hallOfFame.mostBlocksSession}
-					<div class="border border-cyan-500/30 rounded bg-cyan-500/5 p-3 text-center">
-						<div class="text-[10px] font-mono uppercase tracking-widest text-cyan-500/70 mb-1">Most Blocks (Session)</div>
-						<div class="text-lg font-mono font-bold text-cyan-400">{data.hallOfFame.mostBlocksSession.blocks_forged}</div>
-						<div class="text-xs font-mono text-green-500/60 mt-1">{data.hallOfFame.mostBlocksSession.display_name}</div>
+					<div class="hof-card hof-cyan">
+						<div class="hof-label">Most Blocks (Session)</div>
+						<div class="hof-value">{data.hallOfFame.mostBlocksSession.blocks_forged}</div>
+						<div class="hof-name">{data.hallOfFame.mostBlocksSession.display_name}</div>
 					</div>
 				{/if}
 				{#if data.hallOfFame.mostGamesPlayed}
-					<div class="border border-green-500/30 rounded bg-green-500/5 p-3 text-center">
-						<div class="text-[10px] font-mono uppercase tracking-widest text-green-500/70 mb-1">Most Games Played</div>
-						<div class="text-lg font-mono font-bold text-green-400">{formatNumber(data.hallOfFame.mostGamesPlayed.games_played)}</div>
-						<div class="text-xs font-mono text-green-500/60 mt-1">{data.hallOfFame.mostGamesPlayed.display_name}</div>
+					<div class="hof-card hof-green">
+						<div class="hof-label">Most Games Played</div>
+						<div class="hof-value">{formatNumber(data.hallOfFame.mostGamesPlayed.games_played)}</div>
+						<div class="hof-name">{data.hallOfFame.mostGamesPlayed.display_name}</div>
 					</div>
 				{/if}
 				{#if !data.hallOfFame.highestScore && !data.hallOfFame.mostBlocksSession && !data.hallOfFame.mostGamesPlayed}
-					<div class="col-span-full text-center py-4">
-						<p class="text-sm font-mono text-green-500/40">No records yet — be the first to forge.</p>
+					<div class="hof-empty">
+						<p class="empty-msg">No records yet — be the first to forge.</p>
 					</div>
 				{/if}
 			</div>
@@ -103,34 +101,42 @@
 		<!-- Rankings Table -->
 		<HudPanel title="Rankings">
 			{#if data.rankings.entries.length === 0}
-				<div class="text-center py-8">
-					<p class="text-sm font-mono text-green-500/40">No forgers ranked yet.</p>
+				<div class="rank-empty">
+					<p class="empty-msg">No forgers ranked yet.</p>
 				</div>
 			{:else}
-				<div class="overflow-x-auto -mx-3 sm:-mx-4">
-					<table class="w-full text-sm font-mono">
+				<div class="table-wrap">
+					<table class="rank-table">
 						<thead>
-							<tr class="text-[10px] uppercase tracking-widest text-amber-500/70 border-b border-green-500/20">
-								<th class="text-left px-3 py-2 w-12">#</th>
-								<th class="text-left px-3 py-2">Pilot</th>
-								<th class="text-left px-3 py-2 hidden sm:table-cell">Tier</th>
-								<th class="text-right px-3 py-2">Score</th>
-								<th class="text-right px-3 py-2 hidden sm:table-cell">Blocks</th>
-								<th class="text-right px-3 py-2 hidden sm:table-cell">NIGHT</th>
+							<tr class="head-row">
+								<th class="col-rank">#</th>
+								<th>Pilot</th>
+								<th class="sm-cell">Tier</th>
+								<th class="num">Score</th>
+								<th class="num sm-cell">Blocks</th>
+								<th class="num sm-cell">NIGHT</th>
 							</tr>
 						</thead>
 						<tbody>
 							{#each data.rankings.entries as entry}
 								{@const tier = getTier(entry.score)}
-								<tr class="border-b border-green-500/10 hover:bg-green-500/5 transition-colors">
-									<td class="px-3 py-2 text-green-500/60">{entry.rank}</td>
-									<td class="px-3 py-2 text-cyan-400 truncate max-w-[160px]">{displayName(entry)}</td>
-									<td class="px-3 py-2 hidden sm:table-cell">
-										<span class="text-[10px] px-1.5 py-0.5 rounded border {tier.bg} {tier.color}">{tier.name}</span>
+								<tr class="rank-row">
+									<td class="c-rank">{entry.rank}</td>
+									<td class="c-pilot">{displayName(entry)}</td>
+									<td class="sm-cell">
+										<span
+											class="tier-pill"
+											class:tier-amber={tier.tone === 'amber'}
+											class:tier-cyan={tier.tone === 'cyan'}
+											class:tier-green={tier.tone === 'green'}
+											class:tier-purple={tier.tone === 'purple'}
+											class:tier-gray={tier.tone === 'gray'}
+											class:tier-dim={tier.tone === 'dim'}
+										>{tier.name}</span>
 									</td>
-									<td class="px-3 py-2 text-right text-green-400">{formatNumber(entry.score)}</td>
-									<td class="px-3 py-2 text-right text-green-500/60 hidden sm:table-cell">{formatNumber(entry.blocks_forged)}</td>
-									<td class="px-3 py-2 text-right text-purple-400/70 hidden sm:table-cell">{formatNumber(entry.night_earned)}</td>
+									<td class="num c-score">{formatNumber(entry.score)}</td>
+									<td class="num c-blocks sm-cell">{formatNumber(entry.blocks_forged)}</td>
+									<td class="num c-night sm-cell">{formatNumber(entry.night_earned)}</td>
 								</tr>
 							{/each}
 						</tbody>
@@ -139,23 +145,17 @@
 
 				<!-- Pagination -->
 				{#if totalPages > 1}
-					<div class="flex items-center justify-center gap-4 mt-4 pt-3 border-t border-green-500/20">
+					<div class="pager">
 						{#if data.page > 1}
-							<a
-								href="/leaderboard?page={data.page - 1}"
-								class="text-xs font-mono uppercase tracking-wider text-cyan-500 hover:text-cyan-400 transition-colors"
-							>
+							<a href="/leaderboard?page={data.page - 1}" class="pager-link">
 								&laquo; Previous
 							</a>
 						{/if}
-						<span class="text-xs font-mono text-green-500/60">
+						<span class="pager-status">
 							Page {data.page} of {totalPages}
 						</span>
 						{#if data.page < totalPages}
-							<a
-								href="/leaderboard?page={data.page + 1}"
-								class="text-xs font-mono uppercase tracking-wider text-cyan-500 hover:text-cyan-400 transition-colors"
-							>
+							<a href="/leaderboard?page={data.page + 1}" class="pager-link">
 								Next &raquo;
 							</a>
 						{/if}
@@ -165,3 +165,298 @@
 		</HudPanel>
 	</div>
 </div>
+
+<style>
+	.lb-page {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		position: relative;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+	}
+
+	/* ---------- header ---------- */
+	.lb-header {
+		position: relative;
+		z-index: 20;
+		border-bottom: 1px solid rgba(34, 197, 94, 0.2);
+		padding: 2rem 1rem;
+	}
+	.lb-header-inner {
+		max-width: 56rem;
+		margin: 0 auto;
+		text-align: center;
+	}
+	.lb-title {
+		margin: 0;
+		font-size: 1.875rem;
+		line-height: 2.25rem;
+		font-weight: 700;
+		letter-spacing: 0.15em;
+		background-image: linear-gradient(to right, #f59e0b, #22d3ee, #f59e0b);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+	.lb-subtitle {
+		margin: 0.5rem 0 0;
+		font-size: 0.75rem;
+		line-height: 1rem;
+		letter-spacing: 0.1em;
+		color: rgba(34, 197, 94, 0.6);
+	}
+
+	/* ---------- body ---------- */
+	.lb-body {
+		position: relative;
+		z-index: 20;
+		max-width: 64rem;
+		width: 100%;
+		margin: 0 auto;
+		padding: 1.5rem 1rem;
+	}
+	.lb-body > :global(* + *) {
+		margin-top: 1.5rem;
+	}
+	.stats-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+	.hof-grid {
+		display: grid;
+		grid-template-columns: repeat(1, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+	/* ---------- hall of fame ---------- */
+	.hof-card {
+		border: 1px solid;
+		border-radius: 0.25rem;
+		padding: 0.75rem;
+		text-align: center;
+	}
+	.hof-label {
+		margin-bottom: 0.25rem;
+		font-size: 10px;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+	}
+	.hof-value {
+		font-size: 1.125rem;
+		line-height: 1.75rem;
+		font-weight: 700;
+	}
+	.hof-name {
+		margin-top: 0.25rem;
+		font-size: 0.75rem;
+		line-height: 1rem;
+		color: rgba(34, 197, 94, 0.6);
+	}
+	.hof-amber {
+		border-color: rgba(245, 158, 11, 0.3);
+		background: rgba(245, 158, 11, 0.05);
+	}
+	.hof-amber .hof-label {
+		color: rgba(245, 158, 11, 0.7);
+	}
+	.hof-amber .hof-value {
+		color: #fbbf24;
+	}
+	.hof-cyan {
+		border-color: rgba(6, 182, 212, 0.3);
+		background: rgba(6, 182, 212, 0.05);
+	}
+	.hof-cyan .hof-label {
+		color: rgba(6, 182, 212, 0.7);
+	}
+	.hof-cyan .hof-value {
+		color: #22d3ee;
+	}
+	.hof-green {
+		border-color: rgba(34, 197, 94, 0.3);
+		background: rgba(34, 197, 94, 0.05);
+	}
+	.hof-green .hof-label {
+		color: rgba(34, 197, 94, 0.7);
+	}
+	.hof-green .hof-value {
+		color: #4ade80;
+	}
+	.hof-empty {
+		grid-column: 1 / -1;
+		text-align: center;
+		padding: 1rem 0;
+	}
+	.rank-empty {
+		text-align: center;
+		padding: 2rem 0;
+	}
+	.empty-msg {
+		margin: 0;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		color: rgba(34, 197, 94, 0.4);
+	}
+
+	/* ---------- rankings table ---------- */
+	.table-wrap {
+		overflow-x: auto;
+		margin: 0 -0.75rem;
+	}
+	.rank-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+	}
+	.head-row {
+		font-size: 10px;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		color: rgba(245, 158, 11, 0.7);
+		border-bottom: 1px solid rgba(34, 197, 94, 0.2);
+	}
+	.rank-table th,
+	.rank-table td {
+		padding: 0.5rem 0.75rem;
+		text-align: left;
+	}
+	.rank-table .num {
+		text-align: right;
+	}
+	.col-rank {
+		width: 3rem;
+	}
+	.sm-cell {
+		display: none;
+	}
+	.rank-row {
+		border-bottom: 1px solid rgba(34, 197, 94, 0.1);
+		transition: background-color 150ms;
+	}
+	.rank-row:hover {
+		background: rgba(34, 197, 94, 0.05);
+	}
+	.c-rank {
+		color: rgba(34, 197, 94, 0.6);
+	}
+	.c-pilot {
+		color: #22d3ee;
+		max-width: 160px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.c-score {
+		color: #4ade80;
+	}
+	.c-blocks {
+		color: rgba(34, 197, 94, 0.6);
+	}
+	.c-night {
+		color: rgba(192, 132, 252, 0.7);
+	}
+
+	/* ---------- tier pills ---------- */
+	.tier-pill {
+		font-size: 10px;
+		padding: 0.125rem 0.375rem;
+		border-radius: 0.25rem;
+		border: 1px solid;
+	}
+	.tier-amber {
+		color: #fbbf24;
+		background: rgba(245, 158, 11, 0.2);
+		border-color: rgba(245, 158, 11, 0.4);
+	}
+	.tier-cyan {
+		color: #22d3ee;
+		background: rgba(6, 182, 212, 0.2);
+		border-color: rgba(6, 182, 212, 0.4);
+	}
+	.tier-green {
+		color: #4ade80;
+		background: rgba(34, 197, 94, 0.2);
+		border-color: rgba(34, 197, 94, 0.4);
+	}
+	.tier-purple {
+		color: #c084fc;
+		background: rgba(168, 85, 247, 0.2);
+		border-color: rgba(168, 85, 247, 0.4);
+	}
+	.tier-gray {
+		color: #9ca3af;
+		background: rgba(107, 114, 128, 0.2);
+		border-color: rgba(107, 114, 128, 0.4);
+	}
+	.tier-dim {
+		color: #4b5563;
+		background: rgba(75, 85, 99, 0.2);
+		border-color: rgba(75, 85, 99, 0.4);
+	}
+
+	/* ---------- pagination ---------- */
+	.pager {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+		margin-top: 1rem;
+		padding-top: 0.75rem;
+		border-top: 1px solid rgba(34, 197, 94, 0.2);
+	}
+	.pager-link {
+		font-size: 0.75rem;
+		line-height: 1rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: #06b6d4;
+		text-decoration: none;
+		transition: color 150ms;
+	}
+	.pager-link:hover {
+		color: #22d3ee;
+	}
+	.pager-status {
+		font-size: 0.75rem;
+		line-height: 1rem;
+		color: rgba(34, 197, 94, 0.6);
+	}
+
+	@media (min-width: 640px) {
+		.lb-header {
+			padding: 3rem 1.5rem;
+		}
+		.lb-title {
+			font-size: 2.25rem;
+			line-height: 2.5rem;
+		}
+		.lb-body {
+			padding: 2rem 1.5rem;
+		}
+		.stats-grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+		.hof-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.table-wrap {
+			margin: 0 -1rem;
+		}
+		.sm-cell {
+			display: table-cell;
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.lb-header {
+			padding-left: 2rem;
+			padding-right: 2rem;
+		}
+		.lb-body {
+			padding-left: 2rem;
+			padding-right: 2rem;
+		}
+	}
+</style>

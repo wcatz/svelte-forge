@@ -569,7 +569,7 @@ var dlg = $("dlg"), wl = $("wallets"), wst = $("wst"), lastFocus = null, lucidMo
 function status(msg, cls){ wst.textContent = msg; wst.className = "status" + (cls ? " " + cls : ""); }
 function loadLucidBundle(){
   if (!lucidModPromise){
-    lucidModPromise = import("./delegate/delegate.js").then(function(m){
+    lucidModPromise = import("$lib/delegate.js").then(function(m){
       var DelegateCls = m.default;
       return {
         createDelegator: async function(api){
@@ -2667,10 +2667,10 @@ return function(){
         <text class="zone-lbl" x="32" y="38">ZONE 1 · ROOFTOP SOLAR, TRANSIT ALTERNATOR &amp; DRIVER-SIDE CHARGING BACKBOARD</text>
 
         <rect class="zone-box" x="16" y="254" width="914" height="340"/>
-        <text class="zone-lbl" x="32" y="276">ZONE 2 · 900Ah 12V LiFePO4 BANK, 300A ANL, HIMINBJÖRG 500A SHUNT &amp; LYNX 1000 DC BUS</text>
+        <text class="zone-lbl" x="32" y="276">ZONE 2 · 900Ah LiFePO4 · 500A SHUNT · LYNX DC</text>
 
         <rect class="zone-box" x="16" y="608" width="914" height="276"/>
-        <text class="zone-lbl" x="32" y="630">ZONE 3 · 120V AC BUS: 30A SHORE, 3.6kW LP GEN, MULTIPLUS 12/3000 UPS &amp; WFCO PANEL</text>
+        <text class="zone-lbl" x="32" y="630">ZONE 3 · 120V AC · SHORE · LP GEN · MULTIPLUS</text>
 
         <rect class="zone-box" x="948" y="16" width="536" height="224"/>
         <text class="zone-lbl" x="964" y="38">ZONE 4 · VICTRON CERBO GX MK2 TELEMETRY SPINE</text>
@@ -3272,7 +3272,7 @@ return function(){
       </video>
     <div class="cine-cap"><span>Rig &amp; Solar Walkthrough · <b>2017 Thor Gemini</b> · <b>700W</b> · <b>~110W draw</b></span><span class="q">“Everything has a backup — including the operator.”</span></div>
   </div>
-  <p class="cine-cap" style="margin-top:14px">Founding member of the&nbsp;<a href="https://armada-alliance.com/" target="_blank" rel="noopener">Armada Alliance</a>&nbsp;· spokesman for the&nbsp;<a href="https://singlepoolalliance.net/" target="_blank" rel="noopener">Cardano Single Pool Alliance</a></p>
+  <p class="cine-cap" style="margin-top:14px"><span>Founding member of the&nbsp;<a href="https://armada-alliance.com/" target="_blank" rel="noopener">Armada Alliance</a>&nbsp;· spokesman for the&nbsp;<a href="https://singlepoolalliance.net/" target="_blank" rel="noopener">Cardano Single Pool Alliance</a></span></p>
 </section>
 
 <div class="gap"></div>
