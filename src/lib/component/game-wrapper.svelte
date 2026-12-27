@@ -249,7 +249,7 @@
 		if (!wallet?.api) return;
 		delegateStatus = 'Sign in your wallet...';
 		try {
-			const { default: Delegate } = await import('../../routes/delegate/delegate.js');
+			const { default: Delegate } = await import('$lib/delegate.js');
 			const del = new Delegate(wallet.api);
 			const txHash = await del.delegate(POOL_ID);
 			// TX submitted — treat as delegated immediately, don't wait for confirmation

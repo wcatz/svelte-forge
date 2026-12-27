@@ -1,5 +1,17 @@
+// Legacy pages folded into the frontpage — keep bookmarked/indexed URLs working
+const LEGACY_REDIRECTS = {
+    '/about': '/#h-story',
+    '/gallery': '/#h-arch',
+    '/delegate': '/'
+};
+
 /** @type {import('@sveltejs/kit').Handle} */
 export async function handle({ event, resolve }) {
+    const legacyTarget = LEGACY_REDIRECTS[event.url.pathname.replace(/\/+$/, '')];
+    if (legacyTarget) {
+        return new Response(null, { status: 301, headers: { Location: legacyTarget } });
+    }
+
     const response = await resolve(event);
 
     const path = event.url.pathname;
@@ -43,8 +55,8 @@ export async function handle({ event, resolve }) {
         return response;
     }
 
-    // Live telemetry & SSE stream — preserve route-level Cache-Control
-    if (path === '/api/fleet-stream' || path === '/api/telemetry') {
+    // Live telemetry — preserve route-level Cache-Control
+    if (path === '/api/telemetry') {
         return response;
     }
 
