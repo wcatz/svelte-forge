@@ -32,6 +32,9 @@
 	let scanDrawerOpen = $state(false);
 </script>
 
+{#if page.url.pathname === '/'}
+	{@render children()}
+{:else}
 <!-- Desktop Nav — cockpit side rail -->
 <nav aria-label="Main navigation" class="hidden lg:flex fixed left-0 top-0 bottom-0 z-50 w-44 flex-col border-r border-green-500/20 bg-black/80 backdrop-blur-sm">
 	<div class="flex-1 flex flex-col justify-center px-3">
@@ -211,3 +214,4 @@
 		</div>
 	</div>
 </footer>
+{/if}
