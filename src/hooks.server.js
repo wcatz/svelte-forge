@@ -17,7 +17,7 @@ export async function handle({ event, resolve }) {
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: https://adamantium.online",
+            "img-src 'self' data: blob: https://adamantium.online",
             "font-src 'self'",
             "media-src 'self'",
             "connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com",
@@ -43,8 +43,8 @@ export async function handle({ event, resolve }) {
         return response;
     }
 
-    // SSE stream — no caching
-    if (path === '/api/fleet-stream') {
+    // Live telemetry & SSE stream — preserve route-level Cache-Control
+    if (path === '/api/fleet-stream' || path === '/api/telemetry') {
         return response;
     }
 

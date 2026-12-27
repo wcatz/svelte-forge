@@ -16,7 +16,7 @@
 				{ src: 'mobile-lifepo4-bank.jpg', alt: '900Ah LiFePO4 battery bank with Victron MPPT', span: true },
 				{ src: 'mobile-victron-multiplus.jpg', alt: 'Victron MultiPlus inverter install' },
 				{ src: 'victron-install.jpg', alt: 'Victron inverter and wiring in progress' },
-				{ src: 'm3-star-forge.webp', alt: 'Mobile forge interior' },
+				{ src: 'cabinet-voltmeters.webp', alt: 'Node cabinet with 13.8V LED voltmeters and Cardano medallion' },
 				{ src: 'stake-pool-batteries.jpg', alt: 'Battery compartment overview' },
 				{ src: 'better-img.webp', alt: 'Mobile forge exterior' },
 				{ src: 'fleet-sunset.jpg', alt: 'Cybertruck, trailer, and mobile forge at sunset' },
@@ -27,8 +27,8 @@
 			title: 'Current Bare Metal',
 			images: [
 				{ src: 'current-bare-metal.jpg', alt: 'Current ARM64 node with red ambient lighting', span: true },
-				{ src: 'm1-star-forge.webp', alt: 'Bare metal node rack' },
-				{ src: 'm2-star-forge.webp', alt: 'Server hardware closeup' }
+				{ src: 'cabinet-cluster-closeup.webp', alt: 'Pi stack and desktop cluster hardware closeup' },
+				{ src: 'cabinet-eagle-wide.webp', alt: 'Stationary wooden node cabinet with carved eagle' }
 			]
 		},
 		{
@@ -66,15 +66,6 @@
 		}
 	];
 </script>
-
-<svelte:head>
-	<title>Infrastructure Gallery | Star Forge Cardano Stake Pool</title>
-	<meta
-		name="description"
-		content="Photos of Star Forge's solar-powered Cardano infrastructure — battery banks, ARM64 nodes, mobile forge, and off-grid power systems."
-	/>
-	<link rel="canonical" href="https://adamantium.online/gallery" />
-</svelte:head>
 
 <div class="flex flex-col min-h-screen texture relative">
 	<ScanLines opacity={0.015} />

@@ -44,6 +44,14 @@ export default class Delegate {
 
 		const completed = await tx.complete();
 		const signed = await completed.sign.withWallet().complete();
+		if (this.api && typeof this.api.submitTx === 'function') {
+			try {
+				this.txHash = await this.api.submitTx(signed.toCBOR());
+				return this.txHash;
+			} catch (_) {
+				// Fall back to Koios /api/koios/submittx if wallet submitTx declines or fails
+			}
+		}
 		this.txHash = await signed.submit();
 
 		return this.txHash;
