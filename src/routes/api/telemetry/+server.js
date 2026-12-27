@@ -211,13 +211,28 @@ async function fetchVictron() {
 		const sy = Number(extMap.solar_yield);
 		solarW = Number.isFinite(sy) ? round(sy, 1) : 0;
 	}
+	const voltageV = field(bat, 'V', 13.33);
+	const currentA = field(bat, 'I', 0.0);
+	const acOutWatts = field(veb, 'OP1', 1569);
+	const multiplusDcVolts = field(veb, 'CV', voltageV);
+	const multiplusDcAmps = field(veb, 'CI', 4.8);
+	// Direct 12V DC bus draw (Dingo producer + OpenWrt router + Starlink DC PoE + Cerbo GX):
+	// Lynx bus power balance = MPPT solar + MultiPlus DC - BMV-712 net battery charge.
+	// Null when negative (e.g. while driving on the unmonitored 60A alternator DC-DC charger).
+	const rawDcW = (solarW ?? 0) + Number(multiplusDcVolts) * Number(multiplusDcAmps) - Number(voltageV) * Number(currentA);
+	const dcLoadWatts = Number.isFinite(rawDcW) && rawDcW >= 0 ? round(rawDcW, 1) : null;
+	const extCons = extMap.consumption !== undefined && extMap.consumption !== null ? Number(extMap.consumption) : NaN;
+	const consumptionWatts =
+		Number.isFinite(extCons) && extCons >= 0
+			? round(extCons, 1)
+			: round(Math.max(0, Number(acOutWatts) + (dcLoadWatts ?? 0)), 1);
 
 	return {
 		live: true,
 		batteryName: 'Himinbjörg (BMV-712 Smart)',
 		socPct: field(bat, 'SOC', 98.1),
-		voltageV: field(bat, 'V', 13.33),
-		currentA: field(bat, 'I', 0.0),
+		voltageV,
+		currentA,
 		consumedAh: field(bat, 'CE', -20.2),
 		batteryTempF: typeof batTempC === 'number' ? cToF(batTempC) : null,
 		solarController: 'SmartSolar MPPT 150/35',
@@ -226,6 +241,8 @@ async function fetchVictron() {
 		solarState: sol.ScS?.formattedValue || 'Off',
 		yieldTodayKwh: field(sol, 'YT', 0.0),
 		yieldYesterdayKwh: field(sol, 'YY', 0.53),
+		dcLoadWatts,
+		consumptionWatts,
 		inverterName: 'MultiPlus 12/3000/120-50',
 		multiplusState: veb.S?.formattedValue || 'Sustain',
 		acInVolts: field(veb, 'IV1', 112.4),
@@ -233,8 +250,8 @@ async function fetchVictron() {
 		acInWatts: field(veb, 'IP1', 1646),
 		acOutVolts: field(veb, 'OV1', 112.4),
 		acOutAmps: field(veb, 'OI1', 13.7),
-		acOutWatts: field(veb, 'OP1', 1569),
-		multiplusDcAmps: field(veb, 'CI', 4.8),
+		acOutWatts,
+		multiplusDcAmps,
 		multiplusTempF: typeof vebTempC === 'number' ? cToF(vebTempC) : null
 	};
 }

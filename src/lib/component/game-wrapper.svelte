@@ -294,8 +294,6 @@
 		const dpr = window.devicePixelRatio || 1;
 		canvas.width = CANVAS_W * dpr;
 		canvas.height = CANVAS_H * dpr;
-		canvas.style.width = CANVAS_W + 'px';
-		canvas.style.height = CANVAS_H + 'px';
 		ctx = canvas.getContext('2d');
 		ctx.scale(dpr, dpr);
 		// Wallet extensions inject after page load — retry detection briefly
@@ -427,11 +425,20 @@
 	}
 
 	canvas {
-		max-width: 100%;
-		max-height: 85vh;
+		width: auto;
+		height: auto;
+		max-width: min(100%, 480px);
+		max-height: calc(100dvh - 10.5rem);
+		aspect-ratio: 480 / 720;
 		border: 1px solid rgba(34, 197, 94, 0.2);
 		border-radius: 4px;
 		touch-action: none;
+	}
+
+	@media (min-width: 1024px) {
+		canvas {
+			max-height: 85vh;
+		}
 	}
 
 	.game-container:fullscreen canvas {
