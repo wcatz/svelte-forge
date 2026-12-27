@@ -1475,44 +1475,22 @@ function resize(){
    Syncs actual rig wireframe line intensity, scan-wave vertex jitter, chromatic split, projection cone, and emitter lens! */
 var coneEl = $("holo-cone"), lensEl = $("holo-lens");
 function holoSignal(t){
-  if (reduce) return { gain: 1, split: 1.3, glitch: 0, bandY: -999, bandAmp: 0 };
-  // Layered projector carrier hum + deterministic ILM holoprojector optical dips/flickers
-  var hum = 0.93 + 0.05*Math.sin(t*19.7) + 0.03*Math.cos(t*43.3);
-  var w1 = Math.sin(t*2.35)*Math.sin(t*5.71), w2 = Math.sin(t*11.3 + 1.4)*Math.cos(t*29.1);
-  var dip = 1.0, glitch = 0;
-  if (w1 > 0.74){
-    // Brief authentic double-pulse projector brownout where the rig wireframe lines themselves fade & shimmer
-    var pulse = 0.5 + 0.5*Math.sin(t*67.0);
-    dip = 0.42 + 0.34*pulse;
-    glitch = (1 - pulse)*4.2;
-  } else if (w2 > 0.86){
-    dip = 0.68 + 0.16*Math.sin(t*83.0);
-    glitch = 1.8;
-  }
-  var gain = Math.max(0.34, Math.min(1.06, hum * dip));
-  var bandY = (((t * 0.24) % 1.28) - 0.14) * H;
-  return { gain: gain, split: 1.2 + (1 - Math.min(1, gain))*5.5 + glitch*0.45, glitch: glitch, bandY: bandY, bandAmp: 2.2 + glitch*1.1 };
+  if (reduce) return { gain: 1, split: 1.1, glitch: 0, bandY: -999, bandAmp: 0 };
+  // Smooth Star Wars holoprojector carrier shimmer (subtle optical intensity modulation, zero geometry shake)
+  var hum = 0.96 + 0.03*Math.sin(t*7.5) + 0.015*Math.cos(t*17.3);
+  var dip = 1.0 - 0.08*Math.pow(Math.max(0, Math.sin(t*1.7)*Math.sin(t*4.1)), 3);
+  var gain = Math.max(0.82, Math.min(1.03, hum * dip));
+  var bandY = (((t * 0.22) % 1.28) - 0.14) * H;
+  return { gain: gain, split: 1.05 + (1 - Math.min(1, gain))*1.5, glitch: 0, bandY: bandY, bandAmp: 0 };
 }
-function project(p, t, sig){
+function project(p, t){
   var c = Math.cos(yaw), s = Math.sin(yaw);
   var x = p[0]*c - p[2]*s, z = p[0]*s + p[2]*c, y = p[1];
   var pc = Math.cos(pitch), ps = Math.sin(pitch);
   var y2 = y*pc - z*ps, z2 = y*ps + z*pc;
   var scale = Math.min(W/6.1, H/4.2);
-  var bob = reduce ? 0 : Math.sin(t*1.3)*3.5;
+  var bob = reduce ? 0 : Math.sin(t*1.1)*2.0;
   var sx = W/2 + (x - 0.06)*scale, sy = H*0.66 - y2*scale + bob;
-  if (sig && !reduce){
-    // Passing holographic scan-wave & micro-dropout horizontal raster displacement directly on the rig lines
-    var dy = sy - sig.bandY;
-    if (Math.abs(dy) < 30){
-      var env = 1 - Math.abs(dy)/30;
-      sx += Math.sin(dy*0.32 + t*34) * sig.bandAmp * env * env;
-    }
-    if (sig.glitch > 0.5){
-      var slice = Math.sin(sy*0.19 + t*58);
-      if (slice > 0.78) sx += (slice - 0.78) * 18 * sig.glitch;
-    }
-  }
   return [sx, sy, z2];
 }
 function buildBuckets(t, sig){
@@ -1635,12 +1613,11 @@ function draw(t){
   // 3D wiring harness (true domain colors + travelling energy pulses)
   drawWires(t, sig, g);
 
-  // Horizontal holographic scanline comb modulated onto the rig lines (authentic Star Wars holotable raster)
+  // Horizontal holographic scanline comb (steady phase so horizontal wireframe edges never Moiré-crawl)
   if (!reduce){
     ctx.globalCompositeOperation = "destination-out";
-    ctx.fillStyle = "rgba(0,0,0," + (0.14 + (1 - Math.min(1, g))*0.18).toFixed(3) + ")";
-    var phase = Math.floor((t*18) % 3);
-    for (var sy = phase; sy < H; sy += 3){
+    ctx.fillStyle = "rgba(0,0,0,0.10)";
+    for (var sy = 0; sy < H; sy += 3){
       ctx.fillRect(0, sy, W, 1);
     }
     ctx.globalCompositeOperation = "lighter";
@@ -1699,8 +1676,9 @@ function draw(t){
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "source-over";
 }
-var t0 = performance.now(), visible = true, prev = t0;
+var t0 = performance.now(), visible = true, prev = t0, _alive = true, _rafId = 0, _holoIo = null;
 function loop(now){
+  if (!_alive) return;
   var dt = Math.min(0.05, (now - prev)/1000); prev = now;
   lastT = (now - t0)/1000;
   if (pitchTween){
@@ -1716,9 +1694,12 @@ function loop(now){
     yaw += dt*0.35*spin;
   }
   if (visible) draw(lastT);
-  requestAnimationFrame(loop);
+  _rafId = requestAnimationFrame(loop);
 }
-if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(cv);
+if ("IntersectionObserver" in window){
+  _holoIo = new IntersectionObserver(function(es){ visible = es[0].isIntersecting; });
+  _holoIo.observe(cv);
+}
 window.addEventListener("resize", resize);
 $("rot-l").addEventListener("click", function(){ yaw -= 0.4; spin = -1; yawTween = null; redraw(); });
 $("rot-r").addEventListener("click", function(){ yaw += 0.4; spin = 1; yawTween = null; redraw(); });
@@ -2359,18 +2340,13 @@ document.addEventListener("visibilitychange", _visFn);
 pollTelemetry();
 var _pollIv = setInterval(pollTelemetry, 30000);
 resize();
-var _alive = true, _rafId = 0;
-function _frame(now){
-  if (!_alive) return;
-  draw(now);
-  _rafId = requestAnimationFrame(_frame);
-}
-if (!reduce) _rafId = requestAnimationFrame(_frame);
+if (!reduce) _rafId = requestAnimationFrame(loop);
 return function(){
   _alive = false;
   clearInterval(_tickIv);
   clearInterval(_pollIv);
   if (_rafId) cancelAnimationFrame(_rafId);
+  if (_holoIo) _holoIo.disconnect();
   window.removeEventListener("resize", resize);
   window.removeEventListener("resize", fitAllNodeText);
   document.removeEventListener("visibilitychange", _visFn);
