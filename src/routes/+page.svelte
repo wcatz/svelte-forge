@@ -340,41 +340,42 @@ function runDrill(mode){
   drillBtns.forEach(function(b){ b.disabled = true; });
   var slot = absSlot();
   var slotS = slot.toLocaleString("en-US"), oc = "OPCERT #" + T.opCertIssue;
+  var dMs = Math.max(120, Math.round(+T.blockDelayMs || 400)), tChain = "T+" + (dMs / 1000).toFixed(2) + "s";
 
   if (mode === "both"){
     // Scenario 1: Both active-active green producers present candidate blocks; Bursa signs first arrival & refuses duplicate
     $("ha-mob-st").textContent = "BLOCK PRESENTED · mTLS SIGN REQ";
     $("ha-fail-st").textContent = "BLOCK PRESENTED · mTLS SIGN REQ";
-    movePacket("ha-pa", 122, 170, 170, 206, 850);
-    movePacket("ha-pb", 378, 170, 330, 206, 1150);
+    movePacket("ha-pa", 122, 170, 170, 206, 650);
+    movePacket("ha-pb", 378, 170, 330, 206, 900);
     hud("BOTH ACTIVE PRODUCERS PRESENT BLOCK FOR SLOT " + slotS);
-    log("T+0.0s · Both green active-active producers assemble slot " + slotS + " and present mTLS sign requests to HA Bursa.");
-    at(1050, function(){
+    log("T+0.00s · Both active-active Dingo producers assemble slot " + slotS + " and send mTLS sign requests to HA Bursa.");
+    at(750, function(){
       svgAttr("ha-bursa", "stroke", "#2fe08f");
       $("ha-guard").textContent = "SLOT " + slotS + " · SIGNED MOBILE PRODUCER · " + oc; svgAttr("ha-guard", "fill", "#2fe08f");
-      movePacket("ha-ps", 170, 206, 122, 170, 500);
+      movePacket("ha-ps", 170, 206, 122, 170, 420);
       hud("BURSA SIGNS FIRST AVAILABLE BLOCK · " + oc, "ok");
-      log("T+1.0s · HA Bursa issues 1 KES signature for slot " + slotS + " to the Mobile Dingo Producer (" + oc + ").", "ok");
+      log("T+0.02s · HA Bursa issues 1 KES signature for slot " + slotS + " to the Mobile Dingo Producer (" + oc + ").", "ok");
     });
-    at(1750, function(){
+    at(1300, function(){
       svgAttr("ha-ps", "opacity", "0");
       $("ha-fail-st").textContent = "DUPLICATE SLOT · REFUSED BY GUARD"; svgAttr("ha-fail-st", "fill", "#ffb23a");
       $("ha-guard").textContent = "SLOT " + slotS + " LOCKED · 2ND SIGN REFUSED (0 EQUIVOCATIONS)";
       $("ha-mob-st").textContent = "SIGNED · BROADCASTING VIA RELAYS";
       svgAttr("ha-r1m", "stroke", "#7dffbf"); svgAttr("ha-r2m", "stroke", "#7dffbf");
       $("ha-rel1-st").textContent = "RELAYING BLOCK TO MAINNET"; $("ha-rel2-st").textContent = "RELAYING BLOCK TO MAINNET";
-      movePacket("ha-pd", 90, 104, 90, 62, 500);
+      movePacket("ha-pd", 90, 104, 90, 62, 420);
       hud("DUPLICATE REFUSED · 1 BLOCK BROADCAST TO MAINNET", "ok");
-      log("T+1.8s · Bursa's 1-sig/slot guard cleanly refuses the Fixed Producer's duplicate request. Mobile broadcasts its signed block to Mainnet.", "ok");
+      log("T+0.05s · Bursa's 1-sig/slot guard refuses the Fixed Producer's duplicate request; Mobile broadcasts via public relays.", "ok");
     });
-    at(2350, function(){
-      movePacket("ha-pd", 190, 34, 225, 34, 480);
+    at(1780, function(){
+      movePacket("ha-pd", 190, 34, 225, 34, 400);
     });
-    at(2900, function(){ svgAttr("ha-pd", "opacity", "0"); });
-    at(3400, function(){
+    at(2220, function(){ svgAttr("ha-pd", "opacity", "0"); });
+    at(2400, function(){
       $("ha-fail-st").textContent = "Active Co-Producer · No Local KES"; svgAttr("ha-fail-st", "fill", "#2fe08f");
-      hud("SLOT " + slotS + " FORGED · 0 EQUIVOCATIONS", "ok");
-      log("T+3.4s · Slot " + slotS + " forged on Mainnet · 1 KES signature issued, 1 duplicate refused, 0 equivocations.", "ok");
+      hud("SLOT " + slotS + " FORGED IN " + tChain.slice(2) + " · 0 EQUIVOCATIONS", "ok");
+      log(tChain + " · Slot " + slotS + " forged & diffused on Mainnet (~" + dMs + " ms block delay) · 1 KES signature, 1 duplicate refused, 0 equivocations.", "ok");
     });
   } else if (mode === "mob-down"){
     // Scenario 2: Mobile rig completely unreachable (canyon/tunnel); Fixed green producer presents block & Bursa signs it immediately
@@ -383,40 +384,36 @@ function runDrill(mode){
     svgAttr("ha-r1m", "stroke", "#ff4b3a"); svgAttr("ha-r2m", "stroke", "#ff4b3a");
     $("ha-mob-st").textContent = "UNREACHABLE · CANYON / WAN BLACKOUT"; svgAttr("ha-mob-st", "fill", "#ff4b3a");
     hud("MOBILE PRODUCER UNREACHABLE · FIXED TWIN ACTIVE");
-    log("T+0.0s · Mobile producer is unreachable in a canyon blackout during leader slot " + slotS + ". Fixed producer is already active.", "err");
-    at(950, function(){
+    log("T+0.00s · Mobile producer is unreachable in a canyon blackout at leader slot " + slotS + "; Fixed Producer is already active.", "err");
+    at(650, function(){
       $("ha-fail-st").textContent = "BLOCK PRESENTED · mTLS SIGN REQ";
-      movePacket("ha-pb", 378, 170, 330, 206, 800);
+      movePacket("ha-pb", 378, 170, 330, 206, 620);
       hud("FIXED PRODUCER PRESENTS BLOCK TO HA BURSA");
-      log("T+1.0s · Fixed Dingo Producer presents its candidate block for slot " + slotS + " directly to HA Bursa over mTLS.");
+      log("T+0.01s · Fixed Dingo Producer presents candidate block for slot " + slotS + " directly to HA Bursa over mTLS.");
     });
-    at(1850, function(){
+    at(1320, function(){
       svgAttr("ha-bursa", "stroke", "#2fe08f");
       $("ha-guard").textContent = "SLOT " + slotS + " · SIGNED AVAILABLE FIXED PRODUCER · " + oc; svgAttr("ha-guard", "fill", "#2fe08f");
-      movePacket("ha-ps", 330, 206, 378, 170, 500);
+      movePacket("ha-ps", 330, 206, 378, 170, 420);
       hud("BURSA SIGNS AVAILABLE PRODUCER · ZERO DELAY", "ok");
-      log("T+1.9s · HA Bursa picks the available Fixed Producer and issues 1 KES signature immediately (" + oc + ") — zero failover wait.", "ok");
+      log("T+0.03s · HA Bursa signs the available Fixed Producer immediately (" + oc + ") — zero failover wait.", "ok");
     });
-    at(2450, function(){
+    at(1820, function(){
       svgAttr("ha-ps", "opacity", "0");
       $("ha-fail-st").textContent = "SIGNED · BROADCASTING VIA RELAYS";
       svgAttr("ha-r1f", "stroke", "#7dffbf"); svgAttr("ha-r2f", "stroke", "#7dffbf");
       $("ha-rel1-st").textContent = "RELAYING BLOCK TO MAINNET"; $("ha-rel2-st").textContent = "RELAYING BLOCK TO MAINNET";
-      movePacket("ha-pc", 410, 104, 410, 62, 500);
+      movePacket("ha-pc", 410, 104, 410, 62, 420);
       hud("BLOCK BROADCAST TO MAINNET · 0 MISSED SLOTS", "ok");
-      log("T+2.5s · Fixed Dingo Producer broadcasts slot " + slotS + " to Mainnet while mobile rig is still offline.", "ok");
+      log("T+0.08s · Fixed Dingo Producer broadcasts signed slot " + slotS + " through the public relays while mobile rig is offline.", "ok");
     });
-    at(3000, function(){
-      movePacket("ha-pc", 310, 34, 275, 34, 480);
+    at(2280, function(){
+      movePacket("ha-pc", 310, 34, 275, 34, 400);
     });
-    at(3520, function(){ svgAttr("ha-pc", "opacity", "0"); });
-    at(3700, function(){
-      linkLoss = 0; redraw();
-      svgAttr("ha-mob", "stroke", "#2fe08f"); svgAttr("ha-la", "stroke", "#00d8ff");
-      svgAttr("ha-r1m", "stroke", "#2fe08f"); svgAttr("ha-r2m", "stroke", "#2fe08f");
-      $("ha-mob-st").textContent = "ONLINE · RESUMED CO-PRODUCING"; svgAttr("ha-mob-st", "fill", "#2fe08f");
-      hud("MOBILE BACK ONLINE · 0 MISSED SLOTS · 0 EQUIVOCATIONS", "ok");
-      log("T+3.7s · Mobile rig exits canyon and rejoins mesh. Zero missed blocks, zero operator intervention.", "ok");
+    at(2720, function(){
+      svgAttr("ha-pc", "opacity", "0");
+      hud("SLOT " + slotS + " FORGED IN " + tChain.slice(2) + " · 0 MISSED SLOTS", "ok");
+      log(tChain + " · Slot " + slotS + " forged & diffused on Mainnet (~" + dMs + " ms block delay) while mobile rig is offline — 0 missed blocks, 0 operator intervention.", "ok");
     });
   } else if (mode === "fix-down"){
     // Scenario 3: Fixed producer unreachable; Mobile solar producer presents block & Bursa signs it
@@ -424,39 +421,36 @@ function runDrill(mode){
     svgAttr("ha-r1f", "stroke", "#ff4b3a"); svgAttr("ha-r2f", "stroke", "#ff4b3a");
     $("ha-fail-st").textContent = "UNREACHABLE · FIXED LINK / HOST DOWN"; svgAttr("ha-fail-st", "fill", "#ff4b3a");
     hud("FIXED PRODUCER UNREACHABLE · MOBILE RIG ACTIVE");
-    log("T+0.0s · Fixed producer is unreachable during slot " + slotS + ". Mobile solar Dingo producer is actively forging over Starlink.", "err");
-    at(950, function(){
+    log("T+0.00s · Fixed producer is unreachable at slot " + slotS + "; Mobile solar Dingo Producer is actively forging over Starlink.", "err");
+    at(650, function(){
       $("ha-mob-st").textContent = "BLOCK PRESENTED · mTLS SIGN REQ";
-      movePacket("ha-pa", 122, 170, 170, 206, 800);
+      movePacket("ha-pa", 122, 170, 170, 206, 620);
       hud("MOBILE SOLAR PRODUCER PRESENTS BLOCK TO HA BURSA");
-      log("T+1.0s · Mobile Dingo Producer presents its candidate block for slot " + slotS + " to HA Bursa over Starlink mTLS.");
+      log("T+0.01s · Mobile Dingo Producer presents candidate block for slot " + slotS + " to HA Bursa over Starlink mTLS.");
     });
-    at(1850, function(){
+    at(1320, function(){
       svgAttr("ha-bursa", "stroke", "#2fe08f");
       $("ha-guard").textContent = "SLOT " + slotS + " · SIGNED AVAILABLE MOBILE PRODUCER · " + oc; svgAttr("ha-guard", "fill", "#2fe08f");
-      movePacket("ha-ps", 170, 206, 122, 170, 500);
+      movePacket("ha-ps", 170, 206, 122, 170, 420);
       hud("BURSA SIGNS MOBILE SOLAR PRODUCER · " + oc, "ok");
-      log("T+1.9s · HA Bursa signs the available Mobile Producer's block (" + oc + ").", "ok");
+      log("T+0.04s · HA Bursa signs the available Mobile Producer's block (" + oc + ").", "ok");
     });
-    at(2450, function(){
+    at(1820, function(){
       svgAttr("ha-ps", "opacity", "0");
       $("ha-mob-st").textContent = "SIGNED · BROADCASTING VIA RELAYS";
       svgAttr("ha-r1m", "stroke", "#7dffbf"); svgAttr("ha-r2m", "stroke", "#7dffbf");
       $("ha-rel1-st").textContent = "RELAYING BLOCK TO MAINNET"; $("ha-rel2-st").textContent = "RELAYING BLOCK TO MAINNET";
-      movePacket("ha-pd", 90, 104, 90, 62, 500);
+      movePacket("ha-pd", 90, 104, 90, 62, 420);
       hud("SOLAR BLOCK BROADCAST TO MAINNET", "ok");
-      log("T+2.5s · Mobile Dingo Producer broadcasts slot " + slotS + " to Mainnet on 100% off-grid 12V DC solar power.", "ok");
+      log("T+0.09s · Mobile Dingo Producer broadcasts signed slot " + slotS + " on 100% off-grid 12V DC solar power.", "ok");
     });
-    at(3000, function(){
-      movePacket("ha-pd", 190, 34, 225, 34, 480);
+    at(2280, function(){
+      movePacket("ha-pd", 190, 34, 225, 34, 400);
     });
-    at(3520, function(){ svgAttr("ha-pd", "opacity", "0"); });
-    at(3700, function(){
-      svgAttr("ha-fail", "stroke", "#2fe08f"); svgAttr("ha-lb", "stroke", "#00d8ff");
-      svgAttr("ha-r1f", "stroke", "#2fe08f"); svgAttr("ha-r2f", "stroke", "#2fe08f");
-      $("ha-fail-st").textContent = "ONLINE · RESUMED CO-PRODUCING"; svgAttr("ha-fail-st", "fill", "#2fe08f");
-      hud("BOTH PRODUCERS GREEN · 0 MISSED SLOTS", "ok");
-      log("T+3.7s · Fixed producer back online. Both green producers co-producing again.", "ok");
+    at(2720, function(){
+      svgAttr("ha-pd", "opacity", "0");
+      hud("SLOT " + slotS + " FORGED IN " + tChain.slice(2) + " · 0 MISSED SLOTS", "ok");
+      log(tChain + " · Slot " + slotS + " forged & diffused on Mainnet (~" + dMs + " ms block delay) on 12V DC solar while fixed twin is offline — 0 missed blocks.", "ok");
     });
   } else if (mode === "relays-down"){
     // Scenario 4: Both public DNS relays (otg-relay-1 & otg-relay-2) down; signed block propagates directly out via the Multi-Client P2P Relay Mesh!
@@ -470,39 +464,39 @@ function runDrill(mode){
     $("ha-rel2-st").textContent = "OFFLINE · PUBLIC RELAY 2 DOWN"; svgAttr("ha-rel2-st", "fill", "#ff4b3a");
     $("ha-mesh").textContent = "PUBLIC RELAYS DOWN · P2P RELAY MESH ACTIVE"; svgAttr("ha-mesh", "fill", "#7dffbf");
     hud("BOTH PUBLIC RELAYS DOWN · P2P RELAY MESH ARMED");
-    log("T+0.0s · Both public DNS relays (otg-relay-1 and otg-relay-2) are offline during slot " + slotS + ". Multi-client P2P relay mesh stays connected.", "err");
-    at(900, function(){
+    log("T+0.00s · Both public DNS relays (otg-relay-1 and otg-relay-2) are offline at slot " + slotS + "; multi-client P2P relay mesh stays connected.", "err");
+    at(650, function(){
       $("ha-mob-st").textContent = "BLOCK PRESENTED · mTLS SIGN REQ";
       $("ha-fail-st").textContent = "BLOCK PRESENTED · mTLS SIGN REQ";
-      movePacket("ha-pa", 122, 170, 170, 206, 800);
-      movePacket("ha-pb", 378, 170, 330, 206, 1050);
+      movePacket("ha-pa", 122, 170, 170, 206, 620);
+      movePacket("ha-pb", 378, 170, 330, 206, 820);
       hud("PRODUCERS PRESENT SLOT " + slotS + " TO HA BURSA");
-      log("T+0.9s · Both green producers present candidate blocks for slot " + slotS + " to HA Bursa over mTLS.");
+      log("T+0.01s · Both active producers present candidate blocks for slot " + slotS + " to HA Bursa over mTLS.");
     });
-    at(1800, function(){
+    at(1320, function(){
       svgAttr("ha-bursa", "stroke", "#2fe08f");
       $("ha-guard").textContent = "SLOT " + slotS + " · SIGNED MOBILE PRODUCER · " + oc; svgAttr("ha-guard", "fill", "#2fe08f");
       $("ha-fail-st").textContent = "DUPLICATE SLOT · REFUSED BY GUARD"; svgAttr("ha-fail-st", "fill", "#ffb23a");
-      movePacket("ha-ps", 170, 206, 122, 170, 480);
+      movePacket("ha-ps", 170, 206, 122, 170, 420);
       hud("BURSA SIGNS 1 BLOCK · DUPLICATE REFUSED", "ok");
-      log("T+1.8s · HA Bursa signs the Mobile Producer's block (" + oc + ") and refuses the duplicate.", "ok");
+      log("T+0.03s · HA Bursa signs the Mobile Producer's block (" + oc + ") and refuses the duplicate.", "ok");
     });
-    at(2350, function(){
+    at(1820, function(){
       svgAttr("ha-ps", "opacity", "0");
       $("ha-mob-st").textContent = "SIGNED · ROUTING VIA P2P RELAY MESH";
       $("ha-mesh").textContent = "BROADCASTING BLOCK THROUGH RELAY MESH → MAINNET";
       svgAttr("ha-mm", "stroke", "#7dffbf");
-      movePacket("ha-pm", 152, 104, 216, 92, 480);
+      movePacket("ha-pm", 152, 104, 216, 92, 420);
       hud("ROUTING BLOCK THROUGH MULTI-CLIENT RELAY MESH", "ok");
-      log("T+2.4s · Bypassing both downed public relays, the forged block routes directly into the multi-client P2P relay mesh.", "ok");
+      log("T+0.08s · Bypassing both downed public relays, the signed block routes directly into the multi-client P2P relay mesh.", "ok");
     });
-    at(2900, function(){
-      movePacket("ha-pm", 250, 75, 250, 59, 480);
+    at(2280, function(){
+      movePacket("ha-pm", 250, 75, 250, 59, 400);
     });
-    at(3450, function(){ svgAttr("ha-pm", "opacity", "0"); });
-    at(3800, function(){
-      hud("SLOT " + slotS + " DELIVERED VIA RELAY MESH · 0 MISSED SLOTS", "ok");
-      log("T+3.8s · Slot " + slotS + " reaches Cardano Mainnet through the P2P relay mesh while both public relays are down.", "ok");
+    at(2720, function(){
+      svgAttr("ha-pm", "opacity", "0");
+      hud("SLOT " + slotS + " DELIVERED IN " + tChain.slice(2) + " · 0 MISSED SLOTS", "ok");
+      log(tChain + " · Slot " + slotS + " diffused to Cardano Mainnet via the P2P relay mesh (~" + dMs + " ms block delay) while both public relays are down.", "ok");
     });
   } else {
     // Scenario 5 ("wan-shift"): Mobile Starlink drops -> mwan3 shifts to Travelmate Wi-Fi -> both present -> Bursa signs first & refuses late duplicate
@@ -511,50 +505,47 @@ function runDrill(mode){
     svgAttr("ha-r1m", "stroke", "#ff4b3a"); svgAttr("ha-r2m", "stroke", "#ff4b3a");
     $("ha-mob-st").textContent = "STARLINK LOST · SHIFTING TO MWAN3 WIFI"; svgAttr("ha-mob-st", "fill", "#ffb23a");
     hud("STARLINK DROPPED · MWAN3 SHIFTING TO TRAVELMATE");
-    log("T+0.0s · Primary Starlink drops on the mobile rig during slot " + slotS + "; OpenWrt mwan3 shifts to Travelmate wireless WAN.", "err");
-    at(1000, function(){
+    log("T+0.00s · Primary Starlink drops on the mobile rig at slot " + slotS + "; OpenWrt mwan3 shifts to Travelmate wireless WAN.", "err");
+    at(700, function(){
       linkLoss = 2; redraw();
       svgAttr("ha-r1m", "stroke", "#ffb23a"); svgAttr("ha-r2m", "stroke", "#ffb23a");
       $("ha-fail-st").textContent = "BLOCK PRESENTED · mTLS SIGN REQ";
       $("ha-mob-st").textContent = "MWAN3 + TRAVELMATE WIFI · SIGN REQ";
-      movePacket("ha-pb", 378, 170, 330, 206, 900);
-      movePacket("ha-pa", 122, 170, 170, 206, 1500);
+      movePacket("ha-pb", 378, 170, 330, 206, 650);
+      movePacket("ha-pa", 122, 170, 170, 206, 1150);
       hud("BOTH ACTIVE PRODUCERS TO HA BURSA SLOT GUARD");
-      log("T+1.0s · Fixed producer and wireless-failover mobile producer both present slot " + slotS + " to HA Bursa.");
+      log("T+0.01s · Fixed producer and wireless-failover mobile producer both send mTLS sign requests for slot " + slotS + " to HA Bursa.");
     });
-    at(2000, function(){
+    at(1420, function(){
       svgAttr("ha-bursa", "stroke", "#2fe08f");
       $("ha-guard").textContent = "SLOT " + slotS + " · SIGNED FOR FIXED PRODUCER · " + oc; svgAttr("ha-guard", "fill", "#2fe08f");
-      movePacket("ha-ps", 330, 206, 378, 170, 500);
+      movePacket("ha-ps", 330, 206, 378, 170, 420);
       hud("SLOT GUARD · 1 KES SIGNATURE ISSUED · " + oc, "ok");
-      log("T+2.0s · Bursa signs the faster Fixed Producer request (" + oc + ").", "ok");
+      log("T+0.03s · HA Bursa signs the faster Fixed Producer request (" + oc + ").", "ok");
     });
-    at(2600, function(){
+    at(1920, function(){
       svgAttr("ha-ps", "opacity", "0");
       $("ha-mob-st").textContent = "LATE DUPLICATE · REFUSED BY GUARD";
       $("ha-guard").textContent = "SLOT " + slotS + " ALREADY SIGNED · DUPLICATE REFUSED";
       $("ha-fail-st").textContent = "SIGNED · BROADCASTING VIA RELAYS";
       svgAttr("ha-r1f", "stroke", "#7dffbf"); svgAttr("ha-r2f", "stroke", "#7dffbf");
       $("ha-rel1-st").textContent = "RELAYING BLOCK TO MAINNET"; $("ha-rel2-st").textContent = "RELAYING BLOCK TO MAINNET";
-      movePacket("ha-pc", 410, 104, 410, 62, 500);
+      movePacket("ha-pc", 410, 104, 410, 62, 420);
       hud("DUPLICATE REFUSED · BLOCK BROADCAST TO MAINNET", "ok");
-      log("T+2.6s · Mobile's delayed wireless duplicate is refused by the slot guard. Fixed producer broadcasts slot " + slotS + " to Mainnet.", "ok");
+      log("T+0.09s · Mobile's higher-latency wireless duplicate is refused by the slot guard; Fixed Producer broadcasts via relays.", "ok");
     });
-    at(3100, function(){
-      movePacket("ha-pc", 310, 34, 275, 34, 480);
+    at(2380, function(){
+      movePacket("ha-pc", 310, 34, 275, 34, 400);
     });
-    at(3620, function(){ svgAttr("ha-pc", "opacity", "0"); });
-    at(3700, function(){
-      linkLoss = 0; redraw();
-      svgAttr("ha-mob", "stroke", "#2fe08f"); svgAttr("ha-la", "stroke", "#00d8ff");
-      svgAttr("ha-r1m", "stroke", "#2fe08f"); svgAttr("ha-r2m", "stroke", "#2fe08f");
-      $("ha-mob-st").textContent = "STARLINK REACQUIRED · CO-PRODUCING"; svgAttr("ha-mob-st", "fill", "#2fe08f");
-      hud("0 EQUIVOCATIONS · BOTH PRODUCERS GREEN", "ok");
-      log("T+3.7s · Mobile Starlink reacquired. 1 signature issued, 0 equivocations.", "ok");
+    at(2820, function(){
+      svgAttr("ha-pc", "opacity", "0");
+      hud("SLOT " + slotS + " FORGED IN " + tChain.slice(2) + " · 0 EQUIVOCATIONS", "ok");
+      log(tChain + " · Slot " + slotS + " forged & diffused on Mainnet (~" + dMs + " ms block delay) · 1 KES signature issued, wireless duplicate refused, 0 equivocations.", "ok");
     });
   }
 
-  at(5100, function(){
+  at(3700, function(){
+    linkLoss = 0; redraw();
     drillRunning = false;
     drillBtns.forEach(function(b){ b.disabled = false; });
     resetSchematic();
